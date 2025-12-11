@@ -1,5 +1,24 @@
 const mongoose = require('mongoose');
 
+const featureSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: true
+    },
+    value: {
+        type: String,
+        required: true
+    },
+    price: {
+        type: Number,
+        required: true
+    },
+    stock: {
+        type: Number,
+        default: 0
+    }
+});
+
 const productSchema = mongoose.Schema({
     name: {
         type: String,
@@ -14,7 +33,7 @@ const productSchema = mongoose.Schema({
         default: ''
     },
     image: {
-        type: String,
+        type: String, 
         default: ''
     },
     images: [{
@@ -24,38 +43,29 @@ const productSchema = mongoose.Schema({
         type: String,
         default: ''
     },
-    price : {
-        type: Number,
-        default:0
-    },
     category: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Category',
-        required:true
+        required: true
     },
-    countInStock: {
-        type: Number,
+    inStock: {
+        type: String,
         required: true,
-        min: 0,
-        max: 255
+        enum: ['In Stock', 'Out of Stock'],
+        default: 'In Stock'
     },
-    rating: {
-        type: Number,
-        default: 0,
+    dimension: {
+        type: String,
+        required: true,
+        enum: ['length', 'quantity'],
+        default: 'quantity'
     },
-    numReviews: {
-        type: Number,
-        default: 0,
-    },
-    isFeatured: {
-        type: Boolean,
-        default: false,
-    },
+    features: [featureSchema],
     dateCreated: {
         type: Date,
         default: Date.now,
     },
-})
+});
 
 productSchema.virtual('id').get(function () {
     return this._id.toHexString();
@@ -64,6 +74,5 @@ productSchema.virtual('id').get(function () {
 productSchema.set('toJSON', {
     virtuals: true,
 });
-
 
 exports.Product = mongoose.model('Product', productSchema);
